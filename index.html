@@ -3265,20 +3265,9 @@
       metaHtml([["名前","うのおつゆ"],["サークル名","小露屋（DL同人）"],["活動内容","イラスト制作 / 同人誌製作"],["得意分野","キャラクターイラスト"]]) +
       '<p>全文はプロフィール欄にも残しています。このシートは要約です。</p>');
   });
-  document.querySelectorAll("#news .news-banner").forEach(function(banner){
-    banner.addEventListener("click", function(ev){
-      ev.preventDefault();
-      var title = banner.querySelector("h3").textContent;
-      var desc = banner.querySelector("p") ? banner.querySelector("p").textContent : "";
-      var href = banner.getAttribute("href");
-      openSheet("03 お知らせ / 詳細", title,
-        "<p>" + desc + "</p>" +
-        metaHtml([["状態","準備中"],["日時・場所","準備中"],["頒布物・通販","準備中"],["最終更新","—"]]) +
-        '<p>期間限定の特設ページに、日時・場所・スペース・頒布物・通販導線をまとめて掲載します。終了後はアーカイブ表示にします。</p>' +
-        '<div class="sheet-actions"><a class="btn btn-solid" href="' + href + '" id="news-to-special">特設ページで詳しく見る</a></div>');
-      document.getElementById("news-to-special").addEventListener("click", function(){ closeSheet(); });
-    });
-  });
+  /* お知らせの3枚のカードは、シートを挟まずカード全体のリンク
+     （#info-comiket / #info-melonbooks / #info-goods）で
+     直接特設ページへ移る。開閉は上の routeInfo が担当する。 */
   document.querySelectorAll(".book").forEach(function(book){
     book.addEventListener("click", function(){
       var kind = book.getAttribute("data-book");
