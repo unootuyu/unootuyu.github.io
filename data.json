@@ -1,6 +1,6 @@
 {
   "settings": {
-    "accepting": true,
+    "accepting": false,
     "acceptingText": "ご依頼、ご相談受付中！",
     "notAcceptingText": "現在、ご依頼の受付を停止しています"
   },
