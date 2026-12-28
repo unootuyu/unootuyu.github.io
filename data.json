@@ -1,0 +1,119 @@
+{
+  "settings": {
+    "accepting": true,
+    "acceptingText": "ご依頼、ご相談受付中！",
+    "notAcceptingText": "現在、ご依頼の受付を停止しています"
+  },
+  "works": [
+    {
+      "id": "work-1",
+      "kind": "illustration",
+      "title": "リゼヘルエスタ",
+      "category": "general",
+      "image": ""
+    }
+  ],
+  "news": [
+    {
+      "id": "comiket",
+      "category": "イベント",
+      "title": "コミックマーケット参加情報",
+      "status": "準備中",
+      "body": "",
+      "image": "",
+      "entries": []
+    },
+    {
+      "id": "melonbooks",
+      "category": "委託",
+      "title": "メロンブックス委託情報",
+      "status": "準備中",
+      "body": "",
+      "image": "",
+      "entries": []
+    },
+    {
+      "id": "goods",
+      "category": "グッズ",
+      "title": "新刊・同人グッズ情報",
+      "status": "準備中",
+      "body": "",
+      "image": "",
+      "entries": []
+    }
+  ],
+  "links": [
+    {
+      "id": "link-1",
+      "label": "Twitter（一般向け）",
+      "url": "https://x.com/Otuyu_Ame",
+      "published": true
+    },
+    {
+      "id": "link-2",
+      "label": "Twitter（成人向け）",
+      "url": "https://x.com/amGoiyadoru2",
+      "published": true
+    },
+    {
+      "id": "link-3",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/unootsuyu",
+      "published": true
+    },
+    {
+      "id": "link-4",
+      "label": "Bluesky",
+      "url": "https://bsky.app/profile/unootuyu.bsky.social",
+      "published": true
+    },
+    {
+      "id": "link-5",
+      "label": "TikTok",
+      "url": "",
+      "published": false
+    },
+    {
+      "id": "link-6",
+      "label": "YouTube",
+      "url": "",
+      "published": false
+    },
+    {
+      "id": "link-7",
+      "label": "pixiv",
+      "url": "",
+      "published": false
+    },
+    {
+      "id": "link-8",
+      "label": "メロンブックス",
+      "url": "",
+      "published": false
+    },
+    {
+      "id": "link-9",
+      "label": "DLsite",
+      "url": "",
+      "published": false
+    },
+    {
+      "id": "link-10",
+      "label": "FANZA",
+      "url": "",
+      "published": false
+    },
+    {
+      "id": "link-11",
+      "label": "pixivFANBOX",
+      "url": "",
+      "published": false
+    },
+    {
+      "id": "link-12",
+      "label": "Skeb",
+      "url": "",
+      "published": false
+    }
+  ]
+}
