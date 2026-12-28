@@ -1405,7 +1405,7 @@
       <circle cx="32" cy="39" r="7"/>
       <path d="M32 35.5 L33.2 38 L36 38.2 L33.9 40 L34.5 42.8 L32 41.2 L29.5 42.8 L30.1 40 L28 38.2 L30.8 38 Z" fill="currentColor" stroke="none"/>
     </symbol>
-    <!-- SNS・リンクアイコン：Twitter(X) / Instagram / Bluesky / TikTok / YouTube / pixiv / pixivFANBOX / Skeb -->
+    <!-- SNS・リンクアイコン：Twitter(X) / Instagram / Bluesky / YouTube / pixiv / pixivFANBOX / Skeb -->
     <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
       <path d="M5 4.5 L19 19.5 M19 4.5 L5 19.5"/>
     </symbol>
@@ -1418,11 +1418,6 @@
       <path d="M12 10.2 C10.6 7.2 7.8 4.9 4.2 4.2 C4.6 8.4 5.6 11.4 7.4 13.2 C6.2 13.4 5 13.2 3.8 12.6 C5.2 16.4 8.2 18.4 12 17.6"/>
       <path d="M12 10.2 C13.4 7.2 16.2 4.9 19.8 4.2 C19.4 8.4 18.4 11.4 16.6 13.2 C17.8 13.4 19 13.2 20.2 12.6 C18.8 16.4 15.8 18.4 12 17.6"/>
       <path d="M12 10.2 V17.6"/>
-    </symbol>
-    <symbol id="icon-tiktok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M15.5 4 V15.2"/>
-      <path d="M15.5 4 C16.2 6.8 18 8.6 20.8 9.1"/>
-      <circle cx="10.6" cy="17.4" r="4.4"/>
     </symbol>
     <symbol id="icon-youtube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
       <rect x="2.8" y="6" width="18.4" height="12.5" rx="4"/>
@@ -1890,14 +1885,7 @@
             <p>作品の公開とお知らせはこちら。</p>
           </div>
           <span class="link-state">開く ↗</span>
-        </a><div class="link-row" data-sns="tiktok">
-          <span class="link-mark" aria-hidden="true"><svg><use href="#icon-tiktok"/></svg></span>
-          <div class="link-main">
-            <h3>TikTok</h3>
-            <p>動画の投稿はこちら。</p>
-          </div>
-          <span class="link-state">準備中</span>
-        </div><div class="link-row" data-sns="youtube">
+        </a><div class="link-row" data-sns="youtube">
           <span class="link-mark" aria-hidden="true"><svg><use href="#icon-youtube"/></svg></span>
           <div class="link-main">
             <h3>YouTube</h3>
@@ -3832,7 +3820,6 @@
       { match: /twitter|\(x\)|\bx\b/i, icon: "icon-x",       sns: "twitter",        desc: "作品の公開とお知らせはこちら。" },
       { match: /instagram/i,         icon: "icon-instagram", sns: "instagram",      desc: "イラストの投稿はこちら。" },
       { match: /bluesky/i,           icon: "icon-bluesky",   sns: "bluesky",        desc: "作品の公開とお知らせはこちら。" },
-      { match: /tiktok/i,            icon: "icon-tiktok",    sns: "tiktok",         desc: "動画の投稿はこちら。" },
       { match: /youtube/i,           icon: "icon-youtube",   sns: "youtube",        desc: "動画の投稿はこちら。" },
       { match: /pixiv/i,             icon: "icon-pixiv",     sns: "pixiv",          desc: "イラスト作品の投稿はこちら。" },
       { match: /skeb/i,              icon: "icon-skeb",      sns: "skeb",           desc: "イラストリクエストの受付はこちら。" },
@@ -3862,6 +3849,8 @@
         if (!isObj(l)) return;
         var label = str(l.label).trim();
         if (!label) return;
+        /* 削除したリンクは、公開データに残っていても表示しない */
+        if (/tiktok/i.test(label) || /tiktok/i.test(str(l.url))) return;
         var url = safeUrl(l.url);
         var published = l.published !== false && !!url;
         var prev = existing[label] || null;
