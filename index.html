@@ -1206,6 +1206,26 @@
     .works-category:focus-visible .works-category-thumb img{transform:none}
   }
 
+
+  /* ===== data.json 反映時だけ使う表示 =====
+     管理アプリで「公開する」と書き出される data.json を読み込んだとき、
+     お知らせ画像・お知らせの中の項目・成人向け作品の印・受付停止の
+     表示に使う。data.json が無いときは今までの見た目のまま。 */
+  .hero-status.is-not-accepting i,.site-menu-status.is-not-accepting i{background:var(--ink-3);animation:none}
+  .news-banner-icon{overflow:hidden}
+  .news-banner-icon img{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+  .info-main-image,.info-entry-image{margin:0 0 22px;border:1.5px solid var(--line);background:var(--paper-2)}
+  .info-main-image img,.info-entry-image img{display:block;width:100%;max-height:520px;object-fit:contain}
+  .info-entry-image img{max-height:420px}
+  .info-entries{margin-top:36px;display:grid;gap:28px}
+  .info-entries:first-child{margin-top:0}
+  .info-entry{border-top:1.5px solid var(--accent-deep);padding-top:22px;min-width:0}
+  .info-entry h3{font-family:"Zen Old Mincho",serif;font-size:22px;font-weight:900;letter-spacing:.06em;line-height:1.45;margin:0 0 14px;overflow-wrap:anywhere}
+  .info-entry p{color:var(--ink-2);font-size:15px;margin:0 0 14px;overflow-wrap:anywhere}
+  .info-body>p{overflow-wrap:anywhere}
+  .plate-art .plate-adult-badge{position:absolute;left:10px;top:10px;font-size:10px;font-weight:900;letter-spacing:.1em;line-height:1.5;padding:3px 9px;border-radius:999px;background:var(--adult);color:#fff}
+  .plate-art img{background:var(--sky-soft)}
+
   /* ===== 背景の円・丸（ホムペ2風） =====
      各区画の背景に、水滴のような大小の丸を控えめに散らす。
      点線の円と輪郭だけの円は、円周上の小さな丸（衛星）で回転が
@@ -1599,7 +1619,7 @@
             </span>
           </a>
         </div>
-        <p class="works-empty" id="works-empty" hidden>成人向け作品は現在このページには掲載していません。掲載時は年齢確認のあとに、表紙と説明、販売先へのリンクを表示します。</p>
+        <p class="works-empty" id="works-empty" data-empty-text="成人向け作品は現在このページには掲載していません。掲載時は年齢確認のあとに、表紙と説明、販売先へのリンクを表示します。" hidden>成人向け作品は現在このページには掲載していません。掲載時は年齢確認のあとに、表紙と説明、販売先へのリンクを表示します。</p>
         <p class="works-foot">最新の作品はSNSでも公開しています。</p>
         </div>
 
@@ -2133,7 +2153,7 @@
             </button>
           </article>
       </div>
-      <p class="works-empty" hidden>成人向けイラストは現在このページには掲載していません。掲載時は年齢確認のあとに表示します。</p>
+      <p class="works-empty" data-empty-text="成人向けイラストは現在このページには掲載していません。掲載時は年齢確認のあとに表示します。" hidden>成人向けイラストは現在このページには掲載していません。掲載時は年齢確認のあとに表示します。</p>
       <p class="works-foot">最新の作品はSNSでも公開しています。各作品を押すと、題名・分類・現在位置つきで拡大表示できます。</p>
       <div class="gallery-other">
         <a class="btn btn-ghost" href="#works-manga">漫画一覧を見る <span class="arr" aria-hidden="true">→</span></a>
@@ -2180,7 +2200,7 @@
             </button>
           </article>
       </div>
-      <p class="works-empty" hidden>成人向け漫画は現在このページには掲載していません。掲載時は年齢確認のあとに表示します。</p>
+      <p class="works-empty" data-empty-text="成人向け漫画は現在このページには掲載していません。掲載時は年齢確認のあとに表示します。" hidden>成人向け漫画は現在このページには掲載していません。掲載時は年齢確認のあとに表示します。</p>
       <p class="works-foot">最新の作品はSNSでも公開しています。各作品を押すと、題名・分類・現在位置つきで拡大表示できます。</p>
       <div class="gallery-other">
         <a class="btn btn-ghost" href="#works-illustration">イラスト一覧を見る <span class="arr" aria-hidden="true">→</span></a>
@@ -3059,13 +3079,25 @@
       var items = scope
         ? scope.querySelectorAll(".plate, .works-category")
         : document.querySelectorAll(".plate, .works-category");
+      var visibleCount = 0;
       items.forEach(function(item){
+        /* 入口（イラスト／漫画）は一般向けと成人向けの両方を含むことが
+           あるため、data-audience は空白区切りの複数指定も受け付ける */
+        var audiences = (item.getAttribute("data-audience") || "").split(/\s+/);
         var show = (f === "all") || (item.getAttribute("data-cat") === f) ||
-          (item.getAttribute("data-audience") === f) || (item.getAttribute("data-year") === f);
+          audiences.indexOf(f) !== -1 || (item.getAttribute("data-year") === f);
         item.classList.toggle("hide", !show);
+        if (show) visibleCount++;
       });
       var empty = scope ? scope.querySelector(".works-empty") : document.getElementById("works-empty");
-      if (empty) empty.hidden = f !== "adult";
+      if (empty) {
+        empty.hidden = visibleCount > 0;
+        if (!empty.hidden) {
+          empty.textContent = f === "general"
+            ? "一般向け作品は現在このページには掲載していません。"
+            : (empty.getAttribute("data-empty-text") || empty.textContent);
+        }
+      }
     });
   });
 
@@ -3244,11 +3276,23 @@
   }
   var eventStrip = document.getElementById("event-strip");
   if (eventStrip) eventStrip.addEventListener("click", function(){
-    openSheet("次回イベント / 新刊", "イベント・新刊情報",
-      '<p>次回イベントと新刊の情報は準備中です。日程・場所・スペース・頒布物・通販先が決まり次第、ここに表示します。</p>' +
-      metaHtml([["日時","準備中"],["場所","準備中"],["スペース","準備中"],["新刊・頒布物","準備中"],["価格・在庫","準備中"],["最終更新","—"]]) +
-      '<p>終了したイベントは「終了／アーカイブ」としてお知らせ一覧に残し、この帯は次の予定に切り替えます。</p>' +
-      '<div class="sheet-actions"><a class="btn btn-solid" href="#info-comiket" id="event-to-special">特設ページで詳しく見る</a></div>');
+    /* data.json が読み込めていれば、先頭のお知らせをこの帯の案内にする */
+    var newsData = window.__unoNewsData;
+    var first = newsData && newsData.length ? newsData[0] : null;
+    var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+    if (first) {
+      openSheet("お知らせ", first.title,
+        "<p>" + esc(first.summary || first.title) + "</p>" +
+        metaHtml([["状態", esc(first.status || "準備中")],["詳細","特設ページに掲載しています"]]) +
+        '<div class="sheet-actions"><a class="btn btn-solid" href="#info-' + esc(first.key) + '" id="event-to-special">特設ページで詳しく見る</a></div>');
+    } else {
+      openSheet("次回イベント / 新刊", "イベント・新刊情報",
+        '<p>次回イベントと新刊の情報は準備中です。日程・場所・スペース・頒布物・通販先が決まり次第、ここに表示します。</p>' +
+        metaHtml([["日時","準備中"],["場所","準備中"],["スペース","準備中"],["新刊・頒布物","準備中"],["価格・在庫","準備中"],["最終更新","—"]]) +
+        '<p>終了したイベントは「終了／アーカイブ」としてお知らせ一覧に残し、この帯は次の予定に切り替えます。</p>' +
+        '<div class="sheet-actions"><a class="btn btn-solid" href="#info-comiket" id="event-to-special">特設ページで詳しく見る</a></div>');
+    }
     document.getElementById("event-to-special").addEventListener("click", function(){ closeSheet(); });
   });
   var profileBtn = document.getElementById("profile-detail-btn");
@@ -3286,19 +3330,22 @@
     var list = visiblePlates(plate);
     var idx = list.indexOf(plate);
     if (idx < 0) { list = plateList; idx = list.indexOf(plate); }
-    var title = (plate.getAttribute("data-title") || plate.querySelector(".plate-title").textContent) + "（仮）";
+    var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+    var isPlaceholder = plate.getAttribute("data-placeholder") !== "0" && !plate.querySelector(".plate-art img");
+    var title = (plate.getAttribute("data-title") || plate.querySelector(".plate-title").textContent) + (isPlaceholder ? "（仮）" : "");
     var desc = plate.getAttribute("data-desc") || "";
     var cat = plate.getAttribute("data-cat-label") || plate.querySelector(".plate-cat").textContent;
-    var audience = plate.getAttribute("data-audience") === "adult" ? "成人向け" : "一般向け";
+    var audience = (plate.getAttribute("data-audience") || "").split(/\s+/).indexOf("adult") !== -1 ? "成人向け" : "一般向け";
     var artClass = plate.querySelector(".plate-art").className;
     var artImg = plate.querySelector(".plate-art img");
     var artHtml = artImg
-      ? '<div class="sheet-art ' + artClass + '"><img src="' + artImg.getAttribute("src") + '" alt="" /></div>'
-      : '<div class="sheet-art ' + artClass + '"><span class="shape s1"></span><span class="shape s2"></span><span class="soon">掲載準備中</span></div>';
+      ? '<div class="sheet-art ' + esc(artClass) + '"><img src="' + esc(artImg.getAttribute("src")) + '" alt="" /></div>'
+      : '<div class="sheet-art ' + esc(artClass) + '"><span class="shape s1"></span><span class="shape s2"></span><span class="soon">掲載準備中</span></div>';
     openSheet("01 作品 / 拡大表示", title,
       artHtml +
-      "<p>" + desc + (artImg ? "。" : "。作品画像は掲載準備中のため、仮の枠を表示しています。") + "</p>" +
-      metaHtml([["題名", title],["制作年","掲載時に表示"],["分類", cat],["使用媒体","デジタル"],["区分", audience],["現在位置", (idx + 1) + " / " + list.length]]) +
+      "<p>" + esc(desc) + (artImg ? "。" : "。作品画像は掲載準備中のため、仮の枠を表示しています。") + "</p>" +
+      metaHtml([["題名", esc(title)],["制作年","掲載時に表示"],["分類", esc(cat)],["使用媒体","デジタル"],["区分", audience],["現在位置", (idx + 1) + " / " + list.length]]) +
       '<div class="sheet-nav"><button type="button" id="plate-prev">← 前の作品</button><span class="pos">' +
       (idx + 1) + " / " + list.length + '</span><button type="button" id="plate-next">次の作品 →</button></div>');
     document.getElementById("plate-prev").addEventListener("click", function(){
@@ -3308,10 +3355,17 @@
       openPlate(list[(idx + 1) % list.length]);
     });
   }
-  plateList.forEach(function(plate){
-    var btn = plate.querySelector(".plate-tile");
-    if (btn) btn.addEventListener("click", function(){ openPlate(plate); });
-  });
+  function bindPlates() {
+    plateList = Array.prototype.slice.call(document.querySelectorAll(".plate"));
+    plateList.forEach(function(plate){
+      var btn = plate.querySelector(".plate-tile");
+      if (btn && !btn.getAttribute("data-plate-bound")) {
+        btn.setAttribute("data-plate-bound", "1");
+        btn.addEventListener("click", function(){ openPlate(plate); });
+      }
+    });
+  }
+  bindPlates();
   /* 進捗線と章番号 */
   var progressBar = document.getElementById("scroll-progress");
   var chapterPill = document.getElementById("chapter-pill");
@@ -3334,6 +3388,537 @@
   window.addEventListener("resize", updateProgress, { passive:true });
   updateProgress();
 
+
+
+  /* ===== data.json（管理アプリ「公開する」の書き出し先）=====
+     公開ページと同じ場所にある data.json を、キャッシュを避けて
+     読み込み、受付バッジ・作品一覧・お知らせ（特設ページ含む）・
+     リンク一覧へ反映する。data.json が無い・読めない・壊れている
+     場合は何もせず、今の埋め込み内容のまま表示する（真っ白にしない）。
+     形式は管理アプリ側と共通：
+       settings {accepting, acceptingText, notAcceptingText}
+       works    [{id, kind:"illustration"|"manga", title,
+                  category:"general"|"adult", image}]
+       news     [{id, title, status, body, image,
+                  entries:[{id, title, body, image}]}]
+       links    [{id, label, url, published}]
+     画像は assets/works/xxx.jpg のような相対パス、URL、data URL の
+     どれでもよい。お知らせの id が comiket / melonbooks / goods の
+     ときは今の特設ページのハッシュ（#info-comiket 等）とアイコンを
+     そのまま使い、追加されたお知らせは #info-<id> で開く。 */
+  (function loadSiteData(){
+    if (!window.fetch) return;
+
+    function isObj(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
+    function str(v){ return typeof v === "string" ? v : ""; }
+    function el(tag, cls, text){
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    function svgUse(iconId){
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      use.setAttribute("href", "#" + iconId);
+      svg.appendChild(use);
+      return svg;
+    }
+    /* 画像として安全なものだけ通す（相対パス／http(s)／data:image） */
+    function safeImage(v){
+      var s = str(v).trim();
+      if (!s || /[\s"'<>]/.test(s)) return "";
+      if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);/i.test(s)) return s;
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return ""; /* javascript: 等を弾く */
+      return s; /* assets/works/xxx.jpg や /assets/... の相対・絶対パス */
+    }
+    /* リンク先として安全なものだけ通す */
+    function safeUrl(v){
+      var s = str(v).trim();
+      if (!s || /[\s"'<>]/.test(s)) return "";
+      if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return "";
+      return s;
+    }
+    /* 本文を段落に分けて入れる（空行で段落、改行はそのまま改行） */
+    function appendParagraphs(parent, text){
+      str(text).split(/\n{2,}/).forEach(function(block){
+        var lines = block.split("\n").map(function(l){ return l.trim(); })
+          .filter(function(l){ return l; });
+        if (!lines.length) return;
+        var p = el("p");
+        lines.forEach(function(line, i){
+          if (i) p.appendChild(document.createElement("br"));
+          p.appendChild(document.createTextNode(line));
+        });
+        parent.appendChild(p);
+      });
+    }
+    function summaryOf(text, max){
+      var s = str(text).replace(/\s+/g, " ").trim();
+      if (!s) return "";
+      return s.length > max ? s.slice(0, max) + "…" : s;
+    }
+
+    /* ----- 受付バッジ ----- */
+    function applySettings(settings){
+      var accepting = settings.accepting !== false;
+      var text = (accepting ? str(settings.acceptingText) : str(settings.notAcceptingText)).trim();
+      if (!text) text = accepting ? "ご依頼、ご相談受付中！" : "現在ご依頼は停止中です";
+      [document.querySelector(".hero-status"),
+       document.querySelector(".site-menu-status")].forEach(function(badge){
+        if (!badge) return;
+        var dot = badge.querySelector("i");
+        badge.textContent = "";
+        if (dot) badge.appendChild(dot);
+        badge.appendChild(document.createTextNode(text));
+        badge.classList.toggle("is-not-accepting", !accepting);
+      });
+    }
+
+    /* ----- 作品 ----- */
+    function buildPlate(work, index){
+      var label = work.kind === "manga" ? "漫画" : "イラスト";
+      var adult = work.category === "adult";
+      var plate = el("article", "plate");
+      plate.setAttribute("data-audience", adult ? "adult" : "general");
+      plate.setAttribute("data-cat", work.kind);
+      plate.setAttribute("data-title", work.title);
+      plate.setAttribute("data-desc", (adult ? "成人向け" : "一般向け") + label + "作品");
+      plate.setAttribute("data-cat-label", label + (adult ? "（成人向け）" : ""));
+      plate.setAttribute("data-placeholder", work.image ? "0" : "1");
+      var btn = el("button", "plate-tile");
+      btn.type = "button";
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.setAttribute("aria-label", work.title + "を拡大表示");
+      var art = el("span", "plate-art pw" + ((index % 6) + 1));
+      art.setAttribute("aria-hidden", "true");
+      if (work.image) {
+        var img = el("img");
+        img.src = work.image;
+        img.alt = work.title;
+        img.loading = "lazy";
+        img.addEventListener("error", function(){
+          /* 画像が読めなければ掲載準備中の仮枠に戻す */
+          img.remove();
+          if (!art.querySelector(".shape")) {
+            art.appendChild(el("span", "shape s1"));
+            art.appendChild(el("span", "shape s2"));
+            art.appendChild(el("span", "soon", "掲載準備中"));
+          }
+        });
+        art.appendChild(img);
+      } else {
+        art.appendChild(el("span", "shape s1"));
+        art.appendChild(el("span", "shape s2"));
+        art.appendChild(el("span", "soon", "掲載準備中"));
+      }
+      if (adult) art.appendChild(el("span", "plate-adult-badge", "成人向け"));
+      btn.appendChild(art);
+      var caption = el("span", "plate-caption");
+      caption.appendChild(el("span", "plate-title", work.title));
+      caption.appendChild(el("span", "plate-cat", label + (adult ? "（成人向け）" : "")));
+      btn.appendChild(caption);
+      plate.appendChild(btn);
+      return plate;
+    }
+
+    function applyWorks(works){
+      var grouped = { illustration: [], manga: [] };
+      works.forEach(function(w){
+        if (!isObj(w)) return;
+        if (w.kind !== "illustration" && w.kind !== "manga") return;
+        grouped[w.kind].push({
+          kind: w.kind,
+          title: str(w.title).trim() || (w.kind === "manga" ? "漫画作品" : "イラスト作品"),
+          category: w.category === "adult" ? "adult" : "general",
+          image: safeImage(w.image)
+        });
+      });
+      if (!grouped.illustration.length && !grouped.manga.length) return;
+
+      ["illustration", "manga"].forEach(function(kind){
+        var list = grouped[kind];
+        if (!list.length) return; /* 空の種類は今の掲載準備中のまま */
+        var detail = galleryPage
+          ? galleryPage.querySelector('.gallery-detail[data-gallery="' + kind + '"]') : null;
+        var grid = detail ? detail.querySelector(".works-grid") : null;
+        if (grid) {
+          grid.textContent = "";
+          list.forEach(function(work, i){ grid.appendChild(buildPlate(work, i)); });
+        }
+        /* ホームの入口：一般向けの先頭画像をサムネイルにし、
+           フィルターで成人向け／一般向けのどちらでも見つかるようにする */
+        var entry = document.querySelector('.works-category[data-gallery-link="' + kind + '"]');
+        if (entry) {
+          var audiences = [];
+          list.forEach(function(work){
+            if (audiences.indexOf(work.category) === -1) audiences.push(work.category);
+          });
+          entry.setAttribute("data-audience", audiences.join(" "));
+          var firstGeneral = null;
+          list.forEach(function(work){
+            if (!firstGeneral && work.category === "general" && work.image) firstGeneral = work;
+          });
+          var thumb = entry.querySelector(".works-category-thumb");
+          var thumbImg = thumb ? thumb.querySelector("img") : null;
+          var soon = thumb ? thumb.querySelector(".soon") : null;
+          if (firstGeneral && thumbImg) {
+            var originalSrc = thumbImg.getAttribute("src");
+            thumbImg.addEventListener("error", function(){
+              if (thumbImg.getAttribute("src") !== originalSrc) thumbImg.src = originalSrc;
+            });
+            thumbImg.src = firstGeneral.image;
+            thumbImg.alt = firstGeneral.title;
+            if (soon) soon.remove();
+          } else if (soon && audiences.indexOf("adult") !== -1 && audiences.indexOf("general") === -1) {
+            soon.textContent = "成人向け";
+          }
+        }
+      });
+      bindPlates();
+    }
+
+    /* ----- お知らせ ----- */
+    var NEWS_PRESETS = {
+      comiket:    { icon: "icon-booth", tag: "イベント",
+                    title: "コミックマーケット参加情報",
+                    summary: "参加日程・ブース番号・お品書きのお知らせ" },
+      melonbooks: { icon: "icon-melon", tag: "委託",
+                    title: "メロンブックス委託情報",
+                    summary: "同人誌・グッズの委託販売のお知らせ" },
+      goods:      { icon: "icon-goods", tag: "グッズ",
+                    title: "新刊・同人グッズ情報",
+                    summary: "新刊やグッズの頒布・通販のお知らせ" }
+    };
+
+    function normalizeNews(news){
+      var used = {};
+      var items = [];
+      news.forEach(function(n, index){
+        if (!isObj(n)) return;
+        var title = str(n.title).trim();
+        if (!title) return;
+        /* id が既存の3つ、または題名が既存の3つと一致すれば、
+           今のハッシュとアイコンを引き継ぐ */
+        var presetKey = null;
+        var rawId = str(n.id).trim();
+        if (NEWS_PRESETS[rawId] && !used[rawId]) presetKey = rawId;
+        if (!presetKey) {
+          Object.keys(NEWS_PRESETS).forEach(function(k){
+            if (!presetKey && NEWS_PRESETS[k].title === title && !used[k]) presetKey = k;
+          });
+        }
+        var key = presetKey;
+        if (!key) {
+          key = rawId.toLowerCase().replace(/[^a-z0-9_-]+/g, "-")
+                .replace(/^-+|-+$/g, "") || ("news-" + (index + 1));
+          var base = key, num = 2;
+          while (used[key]) { key = base + "-" + num; num++; }
+        }
+        used[key] = true;
+        var entries = [];
+        if (Array.isArray(n.entries)) {
+          n.entries.forEach(function(e){
+            if (!isObj(e)) return;
+            var eTitle = str(e.title).trim();
+            var eBody = str(e.body);
+            var eImage = safeImage(e.image);
+            if (!eTitle && !eBody.trim() && !eImage) return;
+            entries.push({ title: eTitle, body: eBody, image: eImage });
+          });
+        }
+        var preset = presetKey ? NEWS_PRESETS[presetKey] : null;
+        var body = str(n.body);
+        items.push({
+          key: key,
+          preset: preset,
+          title: title,
+          status: str(n.status).trim(),
+          body: body,
+          image: safeImage(n.image),
+          entries: entries,
+          summary: summaryOf(body, 60) ||
+                   (entries.length ? summaryOf(entries[0].title || entries[0].body, 60) : "") ||
+                   (preset ? preset.summary : "")
+        });
+      });
+      return items;
+    }
+
+    function newsTop(item){
+      var top = el("span", "news-banner-top");
+      top.appendChild(el("span", "news-date", item.status || "準備中"));
+      if (item.preset) top.appendChild(el("span", "news-tag", item.preset.tag));
+      return top;
+    }
+    function newsIcon(item){
+      var icon = el("span", "news-banner-icon");
+      icon.setAttribute("aria-hidden", "true");
+      if (item.image) {
+        var img = el("img");
+        img.src = item.image;
+        img.alt = "";
+        img.loading = "lazy";
+        img.addEventListener("error", function(){
+          img.remove();
+          icon.appendChild(svgUse(item.preset ? item.preset.icon : "icon-goods"));
+        });
+        icon.appendChild(img);
+      } else {
+        icon.appendChild(svgUse(item.preset ? item.preset.icon : "icon-goods"));
+      }
+      return icon;
+    }
+    function buildBanner(item, compact){
+      var a = el("a", "news-banner");
+      a.href = "#info-" + item.key;
+      a.setAttribute("data-info", item.key);
+      a.setAttribute("aria-label", item.title + "の詳細を見る");
+      a.appendChild(newsIcon(item));
+      var main = el("span", "news-banner-main");
+      main.appendChild(newsTop(item));
+      main.appendChild(el("h3", null, item.title));
+      if (!compact && item.summary) main.appendChild(el("p", null, item.summary));
+      a.appendChild(main);
+      var side = el("span", "news-banner-side");
+      if (!compact) side.appendChild(el("span", "news-state", item.status || "準備中"));
+      side.appendChild(el("span", "news-arrow", "→")).setAttribute("aria-hidden", "true");
+      a.appendChild(side);
+      return a;
+    }
+
+    function buildInfoDetail(item, items, presetExtras){
+      var article = el("article", "info-detail");
+      article.setAttribute("data-info", item.key);
+      article.hidden = true;
+
+      var hero = el("div", "info-hero");
+      var heroIcon = el("span", "info-hero-icon");
+      heroIcon.setAttribute("aria-hidden", "true");
+      heroIcon.appendChild(svgUse(item.preset ? item.preset.icon : "icon-goods"));
+      hero.appendChild(heroIcon);
+      var heroMain = el("div", "info-hero-main");
+      heroMain.appendChild(newsTop(item));
+      var h2 = el("h2", null, item.title);
+      h2.tabIndex = -1;
+      heroMain.appendChild(h2);
+      heroMain.appendChild(el("span", "sec-en latin", "News"));
+      hero.appendChild(heroMain);
+      article.appendChild(hero);
+
+      var hasContent = !!(item.body.trim() || item.image || item.entries.length);
+      if (hasContent) {
+        var bodyBox = el("div", "info-body");
+        if (item.image) {
+          var fig = el("figure", "info-main-image");
+          var img = el("img");
+          img.src = item.image;
+          img.alt = item.title;
+          img.loading = "lazy";
+          img.addEventListener("error", function(){ fig.remove(); });
+          fig.appendChild(img);
+          bodyBox.appendChild(fig);
+        }
+        appendParagraphs(bodyBox, item.body);
+        if (item.entries.length) {
+          var entriesBox = el("div", "info-entries");
+          item.entries.forEach(function(entry){
+            var sec = el("article", "info-entry");
+            if (entry.title) sec.appendChild(el("h3", null, entry.title));
+            if (entry.image) {
+              var eFig = el("figure", "info-entry-image");
+              var eImg = el("img");
+              eImg.src = entry.image;
+              eImg.alt = entry.title || item.title;
+              eImg.loading = "lazy";
+              eImg.addEventListener("error", function(){ eFig.remove(); });
+              eFig.appendChild(eImg);
+              sec.appendChild(eFig);
+            }
+            appendParagraphs(sec, entry.body);
+            entriesBox.appendChild(sec);
+          });
+          bodyBox.appendChild(entriesBox);
+        }
+        article.appendChild(bodyBox);
+      } else if (presetExtras[item.key]) {
+        /* 本文がまだ無い既存のお知らせは、今の要点表と案内をそのまま残す */
+        var extras = presetExtras[item.key];
+        if (extras.bar) article.appendChild(extras.bar.cloneNode(true));
+        var pBody = el("div", "info-body");
+        if (extras.lead) pBody.appendChild(el("p", null, extras.lead));
+        if (extras.table) pBody.appendChild(extras.table.cloneNode(true));
+        if (extras.soon) {
+          var soon = extras.soon.cloneNode(true);
+          var state = soon.querySelector(".news-state");
+          if (state && item.status) state.textContent = item.status;
+          pBody.appendChild(soon);
+        }
+        article.appendChild(pBody);
+      } else {
+        var eBody = el("div", "info-body");
+        var soonBox = el("p", "info-soon");
+        soonBox.appendChild(el("span", "news-state", item.status || "準備中"));
+        soonBox.appendChild(document.createTextNode("詳細が決まり次第、こちらのページでお知らせします。"));
+        eBody.appendChild(soonBox);
+        article.appendChild(eBody);
+      }
+
+      var others = items.filter(function(o){ return o.key !== item.key; });
+      if (others.length) {
+        var othersBox = el("div", "info-others");
+        othersBox.appendChild(el("h3", null, "ほかのお知らせ"));
+        var banners = el("div", "news-banners");
+        others.forEach(function(o){ banners.appendChild(buildBanner(o, true)); });
+        othersBox.appendChild(banners);
+        article.appendChild(othersBox);
+      }
+      return article;
+    }
+
+    function applyNews(news){
+      var items = normalizeNews(news);
+      if (!items.length) return;
+      var bannersWrap = document.querySelector("#news .news-banners");
+      var infoWrap = infoPage ? infoPage.querySelector(".wrap") : null;
+      if (!bannersWrap || !infoWrap) return;
+
+      /* 既存3件の要点表・表・案内文を、本文未入力時の表示用に控える */
+      var presetExtras = {};
+      infoDetails.forEach(function(d){
+        var k = d.getAttribute("data-info");
+        if (!NEWS_PRESETS[k]) return;
+        var lead = d.querySelector(".info-body > p");
+        presetExtras[k] = {
+          bar: d.querySelector(".info-bar"),
+          table: d.querySelector(".info-table"),
+          soon: d.querySelector(".info-soon"),
+          lead: lead ? lead.textContent : ""
+        };
+      });
+
+      bannersWrap.textContent = "";
+      items.forEach(function(item){ bannersWrap.appendChild(buildBanner(item, false)); });
+
+      var wasOpen = document.body.classList.contains("info-open");
+      var openKey = lastInfoKey;
+      infoDetails.forEach(function(d){ d.remove(); });
+      items.forEach(function(item){
+        infoWrap.appendChild(buildInfoDetail(item, items, presetExtras));
+      });
+      infoDetails = Array.prototype.slice.call(infoPage.querySelectorAll(".info-detail"));
+      window.__unoNewsData = items.map(function(item){
+        return { key: item.key, title: item.title, status: item.status, summary: item.summary };
+      });
+
+      /* 開いている特設ページがあればそのまま表示し直し、
+         ハッシュで直接開かれていたら該当ページを開く */
+      if (wasOpen && openKey && infoDetails.some(function(d){
+            return d.getAttribute("data-info") === openKey; })) {
+        infoPage.hidden = false;
+        infoDetails.forEach(function(d){
+          d.hidden = d.getAttribute("data-info") !== openKey;
+        });
+      } else {
+        routeInfo(false);
+      }
+    }
+
+    /* ----- リンク ----- */
+    var LINK_ALIASES = [
+      { match: /fanbox/i,            icon: "icon-fanbox",    sns: "pixiv-fanbox",   desc: "支援と限定投稿はこちら。" },
+      { match: /twitter|\(x\)|\bx\b/i, icon: "icon-x",       sns: "twitter",        desc: "作品の公開とお知らせはこちら。" },
+      { match: /instagram/i,         icon: "icon-instagram", sns: "instagram",      desc: "イラストの投稿はこちら。" },
+      { match: /bluesky/i,           icon: "icon-bluesky",   sns: "bluesky",        desc: "作品の公開とお知らせはこちら。" },
+      { match: /tiktok/i,            icon: "icon-tiktok",    sns: "tiktok",         desc: "動画の投稿はこちら。" },
+      { match: /youtube/i,           icon: "icon-youtube",   sns: "youtube",        desc: "動画の投稿はこちら。" },
+      { match: /pixiv/i,             icon: "icon-pixiv",     sns: "pixiv",          desc: "イラスト作品の投稿はこちら。" },
+      { match: /skeb/i,              icon: "icon-skeb",      sns: "skeb",           desc: "イラストリクエストの受付はこちら。" },
+      { match: /メロンブックス|melonbooks/i, icon: "icon-goods", sns: "",           desc: "同人誌・グッズの委託販売はこちら。" },
+      { match: /booth/i,             icon: "icon-goods",     sns: "",               desc: "グッズと同人誌の通販はこちら。" },
+      { match: /dlsite|fanza/i,      icon: "icon-goods",     sns: "",               desc: "電子版の販売はこちら。成人向けは販売先の年齢制限に従います。" }
+    ];
+
+    function applyLinks(links){
+      var list = document.querySelector(".link-list");
+      if (!list) return;
+      /* 今の行の説明文・アイコンを、同じ名前のリンクへ引き継ぐ */
+      var existing = {};
+      Array.prototype.slice.call(list.querySelectorAll(".link-row")).forEach(function(row){
+        var h = row.querySelector("h3");
+        var p = row.querySelector("p");
+        var use = row.querySelector("use");
+        if (h) existing[h.textContent.trim()] = {
+          desc: p ? p.textContent.trim() : "",
+          icon: use ? (use.getAttribute("href") || "").replace(/^#/, "") : "",
+          sns: row.getAttribute("data-sns") || ""
+        };
+      });
+
+      var rows = [];
+      links.forEach(function(l){
+        if (!isObj(l)) return;
+        var label = str(l.label).trim();
+        if (!label) return;
+        var url = safeUrl(l.url);
+        var published = l.published !== false && !!url;
+        var prev = existing[label] || null;
+        var alias = null;
+        LINK_ALIASES.forEach(function(a){ if (!alias && a.match.test(label)) alias = a; });
+        var icon = (prev && prev.icon) || (alias && alias.icon) || "icon-goods";
+        var sns = (prev && prev.sns) || (alias && alias.sns) || "";
+        if (/成人/.test(label) && icon === "icon-x") sns = "twitter-adult";
+        var desc = (prev && prev.desc) || (alias && alias.desc) || "";
+        if (/成人/.test(label) && icon === "icon-x" && !prev) {
+          desc = "成人向け作品とお知らせはこちら。";
+        }
+
+        var row = el(published ? "a" : "div", "link-row");
+        if (sns) row.setAttribute("data-sns", sns);
+        if (published) {
+          row.href = url;
+          if (/^https?:\/\//i.test(url)) {
+            row.target = "_blank";
+            row.rel = "noopener";
+          }
+        }
+        var mark = el("span", "link-mark");
+        mark.setAttribute("aria-hidden", "true");
+        mark.appendChild(svgUse(icon));
+        row.appendChild(mark);
+        var main = el("div", "link-main");
+        main.appendChild(el("h3", null, label));
+        if (desc) main.appendChild(el("p", null, desc));
+        row.appendChild(main);
+        row.appendChild(el("span", "link-state", published ? "開く ↗" : "準備中"));
+        rows.push(row);
+      });
+      if (!rows.length) return;
+      list.textContent = "";
+      rows.forEach(function(row){ list.appendChild(row); });
+    }
+
+    function applyData(data){
+      if (!isObj(data)) return;
+      /* 項目ごとに守り、壊れた項目があっても他は反映する */
+      try { if (isObj(data.settings)) applySettings(data.settings); } catch (e) {}
+      try { if (Array.isArray(data.works) && data.works.length) applyWorks(data.works); } catch (e) {}
+      try { if (Array.isArray(data.news) && data.news.length) applyNews(data.news); } catch (e) {}
+      try { if (Array.isArray(data.links) && data.links.length) applyLinks(data.links); } catch (e) {}
+    }
+
+    try {
+      fetch("data.json?ts=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
+        .then(function(res){
+          if (!res.ok) throw new Error("data.json: " + res.status);
+          return res.json();
+        })
+        .then(applyData)
+        .catch(function(){ /* 無い・壊れているときは埋め込み内容のまま */ });
+    } catch (e) { /* 同上 */ }
+  })();
 
 })();
 </script>
