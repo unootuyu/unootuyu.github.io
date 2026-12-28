@@ -2,7 +2,7 @@
   "settings": {
     "accepting": false,
     "acceptingText": "ご依頼、ご相談受付中！",
-    "notAcceptingText": "現在、ご依頼の受付を停止しています"
+    "notAcceptingText": "きゅうぃーん！！！どどどどひゃっはー！"
   },
   "works": [
     {
@@ -115,5 +115,6 @@
       "url": "",
       "published": false
     }
-  ]
+  ],
+  "_publishHash": "ecd9a10eb8d951ce"
 }
