@@ -10,7 +10,8 @@
       "kind": "illustration",
       "title": "リゼヘルエスタ",
       "category": "general",
-      "image": ""
+      "image": "",
+      "addedAt": "2026-12-26T17:16:08.091Z"
     }
   ],
   "news": [
@@ -76,8 +77,8 @@
     {
       "id": "link-7",
       "label": "pixiv",
-      "url": "",
-      "published": false
+      "url": "https://www.pixiv.net/users/132475420",
+      "published": true
     },
     {
       "id": "link-8",
@@ -108,7 +109,13 @@
       "label": "Skeb",
       "url": "",
       "published": false
+    },
+    {
+      "id": "link-13",
+      "label": "BOOTH",
+      "url": "",
+      "published": false
     }
   ],
-  "_publishHash": "77c04ff0aa7a7a59"
+  "_publishHash": "4447f34574443ce4"
 }
